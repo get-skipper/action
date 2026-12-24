@@ -1,0 +1,57 @@
+name: Skipper
+description: Run Skipper doctor, upload the quarantine report and keep one PR comment with the disabled tests
+branding:
+  icon: skip-forward
+  color: yellow
+inputs:
+  spreadsheet-id:
+    description: Google Spreadsheet ID
+    required: true
+  credentials:
+    description: Base64-encoded service account JSON (a Viewer share is enough)
+    required: true
+  sheet-name:
+    description: Sheet tab (first tab if empty)
+  reference-sheets:
+    description: Comma-separated reference tabs
+  report-path:
+    description: Report written by your test step
+    default: skipper-report.json
+  artifact-name:
+    description: Name of the uploaded report artifact (must be unique per matrix job)
+    default: skipper-report
+runs:
+  using: composite
+  steps:
+    - name: Download doctor
+      shell: bash
+      run: |
+        case "$RUNNER_OS-$RUNNER_ARCH" in
+          Linux-X64)   f=doctor-linux-amd64   s=76b7d1d098cfd1ef48bfa382b704747f0cf05d4c6e0e61231ddf6b7beb6d933c ;;
+          Linux-ARM64) f=doctor-linux-arm64   s=fe7fe60297c333cd0f1932acb3458c10c90170594e82dbb6de92e651a287ffe4 ;;
+          macOS-X64)   f=doctor-darwin-amd64  s=4c7ed4c5c659f4b1f49c63138f4fc7db543621ce8e70dd4841deb55e8f38b19a ;;
+          macOS-ARM64) f=doctor-darwin-arm64  s=5130fca899b36d1f77e04cf0d13fcbede78bdbab192b7ad2da39e9d21c552ccc ;;
+          Windows-X64) f=doctor-windows-amd64.exe s=4a1e3c5bef5e2bd9fdbf8f91b11d8b1786fc3afe00edefa6626ca50f42473070 ;;
+          *) echo "::error::Unsupported runner $RUNNER_OS-$RUNNER_ARCH"; exit 1 ;;
+        esac
+        cd "$RUNNER_TEMP"
+        curl -fsSL --retry 3 -o skipper-doctor "https://github.com/get-skipper/doctor/releases/download/v0.5.0/$f"
+        echo "$s  skipper-doctor" | shasum -a 256 -c -
+        chmod +x skipper-doctor
+    - name: Run doctor and comment
+      shell: bash
+      env:
+        SKIPPER_SPREADSHEET_ID: ${{ inputs.spreadsheet-id }}
+        GOOGLE_CREDS_B64: ${{ inputs.credentials }}
+        GOOGLE_CREDENTIALS_FILE: ''
+        SKIPPER_SHEET_NAME: ${{ inputs.sheet-name }}
+        SKIPPER_REFERENCE_SHEETS: ${{ inputs.reference-sheets }}
+        GITHUB_TOKEN: ${{ github.token }}
+      run: node "$GITHUB_ACTION_PATH/comment.mjs"
+    - name: Upload report
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: ${{ inputs.report-path }}
+        if-no-files-found: ignore
