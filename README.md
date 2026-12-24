@@ -1,4 +1,4 @@
-# Skipper Action
+# Skipper Quarantine Report
 
 Runs [Skipper doctor](https://github.com/get-skipper/doctor), uploads `skipper-report.json` and keeps **one** pull request comment with the disabled tests and those expiring this week. Works with every Skipper port, because the lists are read from the spreadsheet.
 

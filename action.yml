@@ -1,4 +1,4 @@
-name: Skipper
+name: Skipper Quarantine Report
 description: Run Skipper doctor, upload the quarantine report and keep one PR comment with the disabled tests
 branding:
   icon: skip-forward
