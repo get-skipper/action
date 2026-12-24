@@ -27,15 +27,15 @@ runs:
       shell: bash
       run: |
         case "$RUNNER_OS-$RUNNER_ARCH" in
-          Linux-X64)   f=doctor-linux-amd64   s=76b7d1d098cfd1ef48bfa382b704747f0cf05d4c6e0e61231ddf6b7beb6d933c ;;
-          Linux-ARM64) f=doctor-linux-arm64   s=fe7fe60297c333cd0f1932acb3458c10c90170594e82dbb6de92e651a287ffe4 ;;
-          macOS-X64)   f=doctor-darwin-amd64  s=4c7ed4c5c659f4b1f49c63138f4fc7db543621ce8e70dd4841deb55e8f38b19a ;;
-          macOS-ARM64) f=doctor-darwin-arm64  s=5130fca899b36d1f77e04cf0d13fcbede78bdbab192b7ad2da39e9d21c552ccc ;;
-          Windows-X64) f=doctor-windows-amd64.exe s=4a1e3c5bef5e2bd9fdbf8f91b11d8b1786fc3afe00edefa6626ca50f42473070 ;;
+          Linux-X64)   f=doctor-linux-amd64   s=0c4df66b5a70702c234c1ae41d3e30a6bb0eaf1cec9f407a67f5ec4b341e287f ;;
+          Linux-ARM64) f=doctor-linux-arm64   s=9f3cd4cbed542947d5561d91f74f3e1eda5fcba9c54c266cba91e4a456362322 ;;
+          macOS-X64)   f=doctor-darwin-amd64  s=9337eac3fe3074de74eca0d2c9c2a0f1b0754f1bd2276aef1f3f9f0386a5bd9e ;;
+          macOS-ARM64) f=doctor-darwin-arm64  s=cd73c56b5dab3b8cccf4f3bc13ceb668187ca308e15e43adcca8a25f0191d540 ;;
+          Windows-X64) f=doctor-windows-amd64.exe s=8fce67a28301d9ae01458b15ef55f5a55fb7d2eb92067e9cb9cf7467a4418b4d ;;
           *) echo "::error::Unsupported runner $RUNNER_OS-$RUNNER_ARCH"; exit 1 ;;
         esac
         cd "$RUNNER_TEMP"
-        curl -fsSL --retry 3 -o skipper-doctor "https://github.com/get-skipper/doctor/releases/download/v0.5.0/$f"
+        curl -fsSL --retry 3 -o skipper-doctor "https://github.com/get-skipper/doctor/releases/download/v0.6.0/$f"
         echo "$s  skipper-doctor" | shasum -a 256 -c -
         chmod +x skipper-doctor
     - name: Run doctor and comment
